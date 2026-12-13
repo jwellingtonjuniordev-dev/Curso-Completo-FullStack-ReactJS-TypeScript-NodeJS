@@ -19,6 +19,8 @@ npm run dev
 
 ## Deploy
 
+Site: **https://curso-completo-full-stack-react-js.vercel.app**
+
 Publicado na Vercel; cada push para `main` gera uma nova versão.
 
 > Repositório público: nunca colocar aqui soluções de avaliações pendentes, credenciais, chaves ou IPs reais.

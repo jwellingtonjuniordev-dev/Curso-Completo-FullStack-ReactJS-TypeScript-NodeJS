@@ -25,4 +25,5 @@
 ## Infraestrutura
 - Repositório: jwellingtonjuniordev-dev/Curso-Completo-FullStack-ReactJS-TypeScript-NodeJS (público)
 - Site: React + TypeScript (Vite), dados em `src/data.ts`
-- Deploy: Vercel (ligação ao repositório feita pelo aluno; publicação automática a cada push para `main`)
+- Deploy: Vercel, ligado ao repositório em 2026-12-13, com publicação automática a cada push para `main`
+- Site: https://curso-completo-full-stack-react-js.vercel.app
