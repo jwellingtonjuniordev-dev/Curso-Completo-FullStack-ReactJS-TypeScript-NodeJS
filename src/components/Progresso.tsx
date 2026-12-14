@@ -1,3 +1,4 @@
+import Sincronizar from './Sincronizar'
 import { avaliacoesCorrigidas, estado, modulos, OBJETIVO, percentagemConcluida, todasAsAulas } from '../data'
 
 function Anel({ valor }: { valor: number }) {
@@ -112,6 +113,8 @@ export default function Progresso() {
           })}
         </ol>
       </section>
+
+      <Sincronizar />
     </div>
   )
 }

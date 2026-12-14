@@ -171,6 +171,32 @@ button:disabled { opacity: .5; cursor: default; }
 .feedback.ok { background: var(--ok-suave); }
 .feedback.mau { background: var(--mau-suave); }
 
+/* Praticar: modos */
+.segmentos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--linha); border-radius: 12px; }
+.segmentos button { border: 0; background: none; border-radius: 9px; padding: 8px 4px; font-size: 14px; }
+.segmentos button.ativo { background: var(--superficie); color: var(--primaria); font-weight: 700; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.historico { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.historico li { display: flex; justify-content: space-between; gap: 8px; }
+.historico .ok { color: var(--ok); }
+.historico .baixo { color: var(--mau); }
+
+/* Sincronização */
+.sync { display: flex; flex-direction: column; gap: 8px; }
+.sync h2 { margin-bottom: 0; }
+.sync .controlos { margin-top: 4px; }
+.sync-form { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.sync-linha { display: flex; gap: 8px; }
+.sync-linha input {
+  flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--linha);
+  background: var(--fundo); color: var(--texto); font: inherit; font-family: ui-monospace, monospace; letter-spacing: .04em;
+}
+.sync-linha button { min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--primaria); background: var(--primaria); color: #fff; font-weight: 700; }
+.sync-codigo { font-family: ui-monospace, monospace; letter-spacing: .04em; }
+.sync-estado { padding: 8px 10px; border-radius: 10px; background: var(--primaria-suave); font-size: 14px; }
+.sync-estado.parado { background: var(--ok-suave); }
+.sync-estado.erro { background: var(--mau-suave); }
+.sync > .ligacao { align-self: center; }
+
 /* Cartões */
 .progresso-linha { height: 8px; background: var(--linha); border-radius: 999px; overflow: hidden; }
 .progresso-linha div { height: 100%; background: var(--ok); transition: width .4s; }
