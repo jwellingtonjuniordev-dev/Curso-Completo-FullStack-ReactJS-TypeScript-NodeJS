@@ -1,35 +1,26 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useState } from 'react'
 import { modulos } from '../data'
+import { baralhar } from '../lib/aleatorio'
+import { marcarCartao, reporCartoes, useProgresso, type Marca } from '../lib/progresso'
 import FiltroModulo from './FiltroModulo'
 
-type Marca = 'sei' | 'rever'
-const CHAVE = 'cartoes-progresso'
-
-function carregar(): Record<string, Marca> {
-  try {
-    return JSON.parse(localStorage.getItem(CHAVE) ?? '{}')
-  } catch {
-    return {}
-  }
-}
+/** Cartões do filtro, por ordem aleatória. */
+const sortear = (filtro: number | 'todos') =>
+  baralhar(
+    modulos
+      .filter((m) => filtro === 'todos' || m.id === filtro)
+      .flatMap((m) => m.cartoes.map((c, i) => ({ ...c, id: `${m.id}-${i}`, modulo: m }))),
+  )
 
 export default function Cartoes() {
   const [filtro, setFiltro] = useState<number | 'todos'>('todos')
   const [indice, setIndice] = useState(0)
   const [virado, setVirado] = useState(false)
-  const [marcas, setMarcas] = useState<Record<string, Marca>>(carregar)
-
-  // Guarda o progresso no dispositivo sempre que muda.
-  useEffect(() => {
-    localStorage.setItem(CHAVE, JSON.stringify(marcas))
-  }, [marcas])
-
-  const lista = useMemo(
-    () =>
-      modulos
-        .filter((m) => filtro === 'todos' || m.id === filtro)
-        .flatMap((m) => m.cartoes.map((c, i) => ({ ...c, id: `${m.id}-${i}`, modulo: m }))),
-    [filtro],
+  const [lista, setLista] = useState(() => sortear('todos'))
+  // Progresso guardado no dispositivo e sincronizado entre dispositivos.
+  const progresso = useProgresso()
+  const marcas: Record<string, Marca | undefined> = Object.fromEntries(
+    Object.entries(progresso.cartoes).map(([id, e]) => [id, e.v ?? undefined]),
   )
 
   const c = lista[indice % lista.length]
@@ -38,11 +29,12 @@ export default function Cartoes() {
 
   function mudarFiltro(v: number | 'todos') {
     setFiltro(v)
+    setLista(sortear(v))
     setIndice(0)
     setVirado(false)
   }
   function marcar(m: Marca) {
-    setMarcas((prev) => ({ ...prev, [c.id]: m }))
+    marcarCartao(c.id, m)
     setVirado(false)
     setIndice((i) => (i + 1) % lista.length)
   }
@@ -81,7 +73,17 @@ export default function Cartoes() {
           ✅ Sei
         </button>
       </div>
-      <button className="ligacao" onClick={() => setMarcas({})}>
+      <button
+        className="ligacao"
+        onClick={() => {
+          setLista(sortear(filtro))
+          setIndice(0)
+          setVirado(false)
+        }}
+      >
+        🔀 Baralhar outra vez
+      </button>
+      <button className="ligacao" onClick={reporCartoes}>
         Repor progresso dos cartões
       </button>
     </div>
