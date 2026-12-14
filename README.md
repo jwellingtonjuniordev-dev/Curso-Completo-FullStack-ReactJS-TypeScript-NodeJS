@@ -23,9 +23,9 @@ npm run dev
 
 ## Sincronização entre dispositivos (Supabase)
 
-1. Cria um projeto gratuito em [supabase.com](https://supabase.com).
-2. No **SQL Editor**, corre o ficheiro [`supabase/migrations/001_progresso_sync.sql`](supabase/migrations/001_progresso_sync.sql).
-   Cria a tabela `progresso_sync` (fechada com RLS) e as funções `obter_progresso` e `guardar_progresso`.
+1. Cria um projeto gratuito em [supabase.com](https://supabase.com), ou reutiliza um que já tenhas (o SQL só cria objetos novos com o prefixo `fullstack_`).
+2. No **SQL Editor**, corre o ficheiro [`supabase/migrations/001_fullstack_progresso_sync.sql`](supabase/migrations/001_fullstack_progresso_sync.sql).
+   Cria a tabela `fullstack_progresso_sync` (fechada com RLS) e as funções `fullstack_obter_progresso` e `fullstack_guardar_progresso`.
 3. Em **Project Settings → API Keys**, copia o *Project URL* e a **Publishable key** (`sb_publishable_…`).
    Nunca uses a *secret key* no site.
 4. Na Vercel, em **Settings → Environment Variables**, cria `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`

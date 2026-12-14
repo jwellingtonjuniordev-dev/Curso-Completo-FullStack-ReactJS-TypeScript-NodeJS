@@ -8,7 +8,7 @@ import { aoAlterarLocalmente, aplicarRemoto, iguais, juntar, normalizar, obterPr
  * - Cada aluno tem um "código de sincronização" secreto (ex.: K7QF2-9MZPA-…).
  *   Quem tiver o código lê e grava aquele progresso, por isso funciona como
  *   uma palavra-passe: não o partilhes.
- * - O site fala com duas funções SQL (supabase/migrations/001_progresso_sync.sql)
+ * - O site fala com duas funções SQL (supabase/migrations/001_fullstack_progresso_sync.sql)
  *   através da API REST do Supabase. A tabela em si não é acessível diretamente.
  * - Sincroniza ao abrir o site, ao voltar ao separador, a cada alteração
  *   (com 2 s de espera) e quando carregas em "Sincronizar agora".
@@ -114,12 +114,12 @@ export function sincronizar(): Promise<void> {
     try {
       do {
         repetir = false
-        const remotoBruto = await rpc<unknown>('obter_progresso', { p_codigo: codigo })
+        const remotoBruto = await rpc<unknown>('fullstack_obter_progresso', { p_codigo: codigo })
         const remoto: Progresso | null = remotoBruto ? normalizar(remotoBruto) : null
         const junto = remoto ? juntar(obterProgresso(), remoto) : obterProgresso()
         aplicarRemoto(junto)
         if (!remoto || !iguais(junto, remoto)) {
-          await rpc('guardar_progresso', { p_codigo: codigo, p_dados: junto })
+          await rpc('fullstack_guardar_progresso', { p_codigo: codigo, p_dados: junto })
         }
       } while (repetir)
       const agora = Date.now()
