@@ -1,5 +1,6 @@
 import Sincronizar from './Sincronizar'
-import { avaliacoesCorrigidas, estado, modulos, OBJETIVO, percentagemConcluida, todasAsAulas } from '../data'
+import { avaliacoesCorrigidas, estado, modulos, OBJETIVO, percentagemConcluida, provas, todasAsAulas } from '../data'
+import { useProgresso } from '../lib/progresso'
 
 function Anel({ valor }: { valor: number }) {
   const r = 52
@@ -29,7 +30,16 @@ export default function Progresso() {
   const pct = percentagemConcluida()
   const aulas = todasAsAulas()
   const feitas = aulas.filter((a) => a.estado === 'concluida').length
-  const avs = avaliacoesCorrigidas()
+  const progresso = useProgresso()
+  const registadas = avaliacoesCorrigidas()
+  // Correções feitas no site que o professor ainda não registou em data.ts.
+  const doSite = provas.flatMap((p) => {
+    const c = progresso.provas[p.id]?.correcao
+    if (!c || registadas.some((a) => a.aula === p.aula && a.tentativa === p.tentativa)) return []
+    return [{ aula: p.aula, nota: c.nota }]
+  })
+  const avs = [...registadas, ...doSite].sort((a, b) => a.aula.localeCompare(b.aula, 'pt', { numeric: true }))
+  const porFazer = provas.filter((p) => !progresso.provas[p.id]?.entregue)
   const media = avs.length ? Math.round(avs.reduce((s, a) => s + a.nota, 0) / avs.length) : null
 
   return (
@@ -46,6 +56,15 @@ export default function Progresso() {
           <p className="suave">Atualizado em {estado.ultimaAtualizacao}</p>
         </div>
       </section>
+
+      {porFazer.map((p) => (
+        <a key={p.id} href="#avaliacoes" className="cartao aviso-prova">
+          <span>
+            📝 A avaliação da <strong>Aula {p.aula}</strong> está à tua espera.
+          </span>
+          <strong>Responder ▶</strong>
+        </a>
+      ))}
 
       <section className="cartao">
         <h2>Avaliações vs objetivo ({OBJETIVO}%)</h2>

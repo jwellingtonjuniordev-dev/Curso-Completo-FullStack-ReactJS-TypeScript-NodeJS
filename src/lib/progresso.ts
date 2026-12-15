@@ -35,11 +35,32 @@ export interface TentativaTreino {
   t: number
 }
 
+/** Correção de uma avaliação oficial, devolvida pelo Supabase depois da entrega. */
+export interface Correcao {
+  /** Respostas registadas no servidor (as da primeira entrega). */
+  respostas: number[]
+  corretas: number[]
+  explicacoes: { porque: string; outras: string; rever: string }[]
+  certas: number
+  total: number
+  nota: number
+  entregue_em: string
+}
+
+/** Respostas a uma avaliação oficial (rascunho, entregue e, depois, corrigida). */
+export interface EstadoProva {
+  respostas: (number | null)[]
+  entregue: boolean
+  correcao: Correcao | null
+  t: number
+}
+
 export interface Progresso {
   versao: 1
   cartoes: Record<string, EstadoCartao>
   exercicios: Record<string, EstadoExercicio>
   treinos: Record<string, TentativaTreino>
+  provas: Record<string, EstadoProva>
 }
 
 const CHAVE = 'progresso-v1'
@@ -47,7 +68,7 @@ const CHAVE_ANTIGA_CARTOES = 'cartoes-progresso'
 
 export { normalizar }
 
-export const vazio = (): Progresso => ({ versao: 1, cartoes: {}, exercicios: {}, treinos: {} })
+export const vazio = (): Progresso => ({ versao: 1, cartoes: {}, exercicios: {}, treinos: {}, provas: {} })
 
 function normalizar(x: unknown): Progresso {
   const p = vazio()
@@ -56,6 +77,7 @@ function normalizar(x: unknown): Progresso {
   if (o.cartoes && typeof o.cartoes === 'object') p.cartoes = o.cartoes
   if (o.exercicios && typeof o.exercicios === 'object') p.exercicios = o.exercicios
   if (o.treinos && typeof o.treinos === 'object') p.treinos = o.treinos
+  if (o.provas && typeof o.provas === 'object') p.provas = o.provas
   return p
 }
 
@@ -86,7 +108,22 @@ export function juntar(a: Progresso, b: Progresso): Progresso {
     cartoes: porEntrada(a.cartoes, b.cartoes),
     exercicios: porEntrada(a.exercicios, b.exercicios),
     treinos: porEntrada(a.treinos, b.treinos),
+    provas: juntarProvas(a.provas, b.provas),
   }
+}
+
+/**
+ * Nas avaliações oficiais, uma entrega (e a correção) ganha sempre a um rascunho,
+ * mesmo que o rascunho seja mais recente: depois de entregar, as respostas não mudam.
+ */
+function juntarProvas(x: Record<string, EstadoProva>, y: Record<string, EstadoProva>) {
+  const peso = (p: EstadoProva) => (p.correcao ? 2 : p.entregue ? 1 : 0)
+  const r: Record<string, EstadoProva> = { ...x }
+  for (const [k, v] of Object.entries(y)) {
+    const a = r[k]
+    if (!a || peso(v) > peso(a) || (peso(v) === peso(a) && v.t > a.t)) r[k] = v
+  }
+  return r
 }
 
 /** JSON com as chaves ordenadas (a base de dados pode mudar a ordem das chaves). */
@@ -183,4 +220,29 @@ export function registarTreino(tentativa: Omit<TentativaTreino, 'id' | 't'>) {
   const t = Date.now()
   const id = `${t}-${Math.random().toString(36).slice(2, 8)}`
   definir({ ...atual, treinos: { ...atual.treinos, [id]: { ...tentativa, id, t } } }, { local: true })
+}
+
+export function guardarRespostaProva(id: string, total: number, pergunta: number, opcao: number) {
+  const ant = atual.provas[id]
+  if (ant?.entregue) return
+  const respostas = ant?.respostas.length === total ? [...ant.respostas] : Array<number | null>(total).fill(null)
+  respostas[pergunta] = opcao
+  definir(
+    { ...atual, provas: { ...atual.provas, [id]: { respostas, entregue: false, correcao: null, t: Date.now() } } },
+    { local: true },
+  )
+}
+
+export function marcarProvaEntregue(id: string) {
+  const ant = atual.provas[id]
+  if (!ant || ant.entregue) return
+  definir({ ...atual, provas: { ...atual.provas, [id]: { ...ant, entregue: true, t: Date.now() } } }, { local: true })
+}
+
+export function guardarCorrecao(id: string, correcao: Correcao) {
+  const p: EstadoProva = { respostas: correcao.respostas, entregue: true, correcao, t: Date.now() }
+  definir(
+    { ...atual, provas: { ...atual.provas, [id]: p } },
+    { local: true },
+  )
 }

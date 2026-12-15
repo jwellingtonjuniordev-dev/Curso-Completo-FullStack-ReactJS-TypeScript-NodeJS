@@ -74,7 +74,7 @@ export const codigoValido = (s: string) => FORMATO_CODIGO.test(s)
 // Chamadas à API REST do Supabase (PostgREST /rpc)
 // ---------------------------------------------------------------------
 
-async function rpc<T>(funcao: string, corpo: Record<string, unknown>): Promise<T> {
+export async function rpc<T>(funcao: string, corpo: Record<string, unknown>): Promise<T> {
   const cabecalhos: Record<string, string> = {
     apikey: CHAVE_API!,
     'Content-Type': 'application/json',

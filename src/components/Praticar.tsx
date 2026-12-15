@@ -87,8 +87,8 @@ export default function Praticar() {
       {modo === 'avaliacao' && <AvaliacaoTreino key={chave} filtro={filtro} onNova={novo} />}
 
       <p className="suave centro">
-        As perguntas e as opções são sorteadas de cada vez. As avaliações oficiais das aulas são feitas na conversa
-        com o professor; esta é uma avaliação de treino.
+        As perguntas e as opções são sorteadas de cada vez. Esta é uma avaliação de treino; as avaliações oficiais das
+        aulas estão no separador <a href="#avaliacoes">Avaliações</a>.
       </p>
     </div>
   )
