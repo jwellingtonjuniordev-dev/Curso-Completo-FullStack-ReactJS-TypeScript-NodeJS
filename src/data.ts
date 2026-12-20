@@ -63,12 +63,78 @@ export interface Modulo {
   cartoes: Cartao[]
 }
 
+/** Pergunta de uma avaliação oficial. A opção correta NÃO fica aqui (repositório público). */
+export interface PerguntaProva {
+  pergunta: string
+  opcoes: [string, string, string, string]
+}
+
+/**
+ * Avaliação oficial de uma aula: exatamente 5 perguntas A–D.
+ * As soluções e explicações ficam só no Supabase (tabela fullstack_avaliacoes_chave)
+ * e só são devolvidas ao site depois de a avaliação ser entregue.
+ */
+export interface Prova {
+  /** Ex.: '1.1-T1' (aula 1.1, tentativa 1). Nunca reutilizar um id. */
+  id: string
+  aula: string
+  tentativa: number
+  apresentada: string
+  perguntas: PerguntaProva[]
+}
+
 export const estado = {
   aluno: 'José Wellington Júnior',
   aulaAtual: '1.1',
   ultimaAtualizacao: '2026-12-13',
-  nota: 'Aula 1.1 apresentada. Avaliação por responder.',
+  nota: 'Aula 1.1 apresentada. Avaliação por responder no separador Avaliações.',
 }
+
+export const provas: Prova[] = [
+  {
+    id: '1.1-T1',
+    aula: '1.1',
+    tentativa: 1,
+    apresentada: '2026-12-13',
+    perguntas: [
+      {
+        pergunta: 'Quando escreves https://example.com no navegador e carregas Enter, quem inicia a comunicação?',
+        opcoes: ['O navegador (cliente)', 'O servidor', 'O router da tua operadora', 'A base de dados do site'],
+      },
+      {
+        pergunta: 'Que método HTTP é usado para pedir (ler) uma página?',
+        opcoes: ['POST', 'DELETE', 'GET', 'PUT'],
+      },
+      {
+        pergunta: 'Um site responde com o código 500. Isto indica que:',
+        opcoes: [
+          'a página não existe',
+          'precisas de iniciar sessão',
+          'o pedido foi bem-sucedido',
+          'ocorreu um erro no servidor',
+        ],
+      },
+      {
+        pergunta: 'Qual é a principal vantagem do HTTPS em relação ao HTTP?',
+        opcoes: [
+          'As páginas ficam mais bonitas',
+          'Os dados viajam cifrados entre o navegador e o servidor',
+          'Deixa de ser preciso um servidor',
+          'Deixa de ser preciso o DNS',
+        ],
+      },
+      {
+        pergunta: 'O cabeçalho de resposta Content-Type: application/json indica que:',
+        opcoes: [
+          'a página tem um erro',
+          'o endereço do servidor é JSON',
+          'o corpo da resposta está no formato JSON',
+          'o pedido usou o método POST',
+        ],
+      },
+    ],
+  },
+]
 
 const a = (id: string, titulo: string, duracao = 45, estado: EstadoAula = 'por_iniciar'): Aula => ({
   id,
